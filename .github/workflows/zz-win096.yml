@@ -1,0 +1,55 @@
+name: flclash 0.9.6 windows amd64 (ipquery only)
+on:
+  push:
+    branches:
+      - ci-096-win
+  workflow_dispatch:
+env:
+  FLUTTER_VERSION: '3.50.2'
+  GO_VERSION: '1.27.3'
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Submodules
+        shell: bash
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule update --init --recursive --depth 1
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
+      - name: Fetch CA
+        shell: bash
+        continue-on-error: true
+        run: |
+          bundle=concord/assets/ca-certificates.crt
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/cacert-2026-09-25.pem" || true
+      - name: Get Flutter Dependency
+        shell: bash
+        run: |
+          flutter --version
+          flutter pub get
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          dart tool/package.dart windows --env stable 2>&1 | tail -80
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: win-dist
+          path: dist
+          overwrite: true
