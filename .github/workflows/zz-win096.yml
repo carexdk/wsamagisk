@@ -21,6 +21,9 @@ jobs:
         run: |
           git config --global url."https://github.com/".insteadOf "git@github.com:"
           git submodule update --init --recursive --depth 1
+      - name: Install unzip (Git for Windows stopped shipping it)
+        shell: bash
+        run: choco install unzip --no-progress -y > /dev/null
       - name: Setup Flutter
         uses: subosito/flutter-action@v2.23.0
         with:
