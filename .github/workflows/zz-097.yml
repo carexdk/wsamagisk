@@ -41,12 +41,6 @@ jobs:
         with:
           ndk-version: ${{ env.NDK_VERSION }}
           link-to-sdk: true
-      - name: Rust Android targets
-        shell: bash
-        run: |
-          cd plugins/rust_api/rust
-          rustup show
-          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
       - name: Signing keystore
         shell: bash
         run: |
